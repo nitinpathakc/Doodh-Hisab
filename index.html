@@ -126,8 +126,51 @@
       </div>
     </div>
   </div>
+<hr class="my-4 border-gray-200">
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-red-600 uppercase tracking-wider">Reset Options</p>
+        <button onclick="resetCurrentMonth()" class="w-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 py-2 rounded-lg text-xs font-semibold transition">
+          🧹 Is Mahine ka Data Reset Karein
+        </button>
+        <button onclick="resetAllData()" class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 py-2 rounded-lg text-xs font-semibold transition">
+          ⚠️ Saara Data Delete Karein (All Clear)
+        </button>
+      </div>
+  <script> async function resetCurrentMonth() {
+      const selectedMonth = document.getElementById('monthPicker').value;
+      if (!confirm(`Kya aap ${selectedMonth} mahine ki SAARI entries delete karna chahte hain?`)) return;
+      
+      closeSettings();
+      setSyncStatus('loading', 'Resetting month...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'resetMonth', month: selectedMonth })
+        });
+        await fetchData();
+      } catch (err) {
+        alert('Reset karne mein problem aayi. Internet check karein.');
+        setSyncStatus('error', 'Sync Failed');
+      }
+    }
 
-  <script>
+    async function resetAllData() {
+      if (!confirm('WARNING: Kya aap poori Google Sheet ka SAARA milk hisab hamesha ke liye delete karna chahte hain?')) return;
+      if (!confirm('Final Confirmation: Isse sabhi mahino ka data delete ho jayega. Pakka reset karein?')) return;
+
+      closeSettings();
+      setSyncStatus('loading', 'Clearing all data...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'resetAll' })
+        });
+        await fetchData();
+      } catch (err) {
+        alert('Data clear karne mein problem aayi.');
+        setSyncStatus('error', 'Sync Failed');
+      }
+    }
     // APNA APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
     const API_URL = 'https://script.google.com/macros/s/AKfycbx8DJbCbbo-kkKXBEO4Tc8QnRcHYHlKZd7P6OknlL4lF9-zTt-tGXmtFv4069hc_jw0/exec';
 
