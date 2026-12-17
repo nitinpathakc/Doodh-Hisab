@@ -114,7 +114,7 @@
 
   </main>
 
-  <!-- Rate Settings Modal -->
+  <!-- Rate Settings & Reset Modal -->
   <div id="settingsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl p-5 max-w-xs w-full shadow-xl border-t-4 accent-border">
       <h3 class="text-lg font-bold brand-text mb-3">Milk Rate Settings</h3>
@@ -124,9 +124,8 @@
         <button onclick="closeSettings()" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg text-sm font-medium">Cancel</button>
         <button onclick="saveSettings()" class="flex-1 brand-bg text-white py-2 rounded-lg text-sm font-medium">Save</button>
       </div>
-    </div>
-  </div>
-<hr class="my-4 border-gray-200">
+
+      <hr class="my-4 border-gray-200">
       <div class="space-y-2">
         <p class="text-xs font-bold text-red-600 uppercase tracking-wider">Reset Options</p>
         <button onclick="resetCurrentMonth()" class="w-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 py-2 rounded-lg text-xs font-semibold transition">
@@ -136,43 +135,11 @@
           ⚠️ Saara Data Delete Karein (All Clear)
         </button>
       </div>
-  <script> async function resetCurrentMonth() {
-      const selectedMonth = document.getElementById('monthPicker').value;
-      if (!confirm(`Kya aap ${selectedMonth} mahine ki SAARI entries delete karna chahte hain?`)) return;
-      
-      closeSettings();
-      setSyncStatus('loading', 'Resetting month...');
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'resetMonth', month: selectedMonth })
-        });
-        await fetchData();
-      } catch (err) {
-        alert('Reset karne mein problem aayi. Internet check karein.');
-        setSyncStatus('error', 'Sync Failed');
-      }
-    }
+    </div>
+  </div>
 
-    async function resetAllData() {
-      if (!confirm('WARNING: Kya aap poori Google Sheet ka SAARA milk hisab hamesha ke liye delete karna chahte hain?')) return;
-      if (!confirm('Final Confirmation: Isse sabhi mahino ka data delete ho jayega. Pakka reset karein?')) return;
-
-      closeSettings();
-      setSyncStatus('loading', 'Clearing all data...');
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'resetAll' })
-        });
-        await fetchData();
-      } catch (err) {
-        alert('Data clear karne mein problem aayi.');
-        setSyncStatus('error', 'Sync Failed');
-      }
-    }
-    // APNA APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx8DJbCbbo-kkKXBEO4Tc8QnRcHYHlKZd7P6OknlL4lF9-zTt-tGXmtFv4069hc_jw0/exec';
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx8DJbCbbo-kkKXBE04Tc8QnRcHYH1KZd7P6Okn1L41F9-zTt-tGXmtFv4069hc__jw0/exec';
 
     let milkData = [];
     let defaultRate = parseFloat(localStorage.getItem('milkDefaultRate')) || 65;
@@ -287,6 +254,42 @@
         await fetchData();
       } catch (err) {
         alert('Delete nahi ho saka.');
+        setSyncStatus('error', 'Sync Failed');
+      }
+    }
+
+    async function resetCurrentMonth() {
+      const selectedMonth = document.getElementById('monthPicker').value;
+      if (!confirm(`Kya aap ${selectedMonth} mahine ki SAARI entries delete karna chahte hain?`)) return;
+      
+      closeSettings();
+      setSyncStatus('loading', 'Resetting month...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'resetMonth', month: selectedMonth })
+        });
+        await fetchData();
+      } catch (err) {
+        alert('Reset karne mein problem aayi. Internet check karein.');
+        setSyncStatus('error', 'Sync Failed');
+      }
+    }
+
+    async function resetAllData() {
+      if (!confirm('WARNING: Kya aap poori Google Sheet ka SAARA milk hisab hamesha ke liye delete karna chahte hain?')) return;
+      if (!confirm('Final Confirmation: Isse sabhi mahino ka data delete ho jayega. Pakka reset karein?')) return;
+
+      closeSettings();
+      setSyncStatus('loading', 'Clearing all data...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'resetAll' })
+        });
+        await fetchData();
+      } catch (err) {
+        alert('Data clear karne mein problem aayi.');
         setSyncStatus('error', 'Sync Failed');
       }
     }
